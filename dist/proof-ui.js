@@ -4,7 +4,7 @@
   const notesFiles={'0922':'Notes_260922_104901','0929':'Notes_260929_104601'};
   let proofSaved={};
   try { proofSaved=JSON.parse(localStorage.getItem('strang-proof-v1')||'{}'); if(!proofSaved||typeof proofSaved!=='object'||Array.isArray(proofSaved))proofSaved={}; } catch {}
-  let selected=PROOFS[0];
+  let selected=PROOFS[0], guideStep=0, allSteps=false;
   const ui=document.createElement('section');
   ui.id='proofView';ui.hidden=true;
   ui.innerHTML=`<div class="heading"><div><div class="eyebrow">LECTURE NOTES / PROOF PRACTICE</div><h1>이유를 끝까지, 증명 연습</h1><p>교수님 수업 필기를 바탕으로 다시 쓴 설명과 별도 출제한 22문제</p></div><span class="count" id="proofProgress">0 / 22 완료</span></div>
@@ -18,6 +18,7 @@
   <nav id="proofGrid" class="question-grid" aria-label="증명 문제 선택"></nav>
   <div class="study-layout"><article class="problem-card proof-card"><div class="card-head"><div><span class="eyebrow" id="proofLevel"></span><h2 id="proofTitle"></h2></div><label class="done-label"><input id="proofDone" type="checkbox"> 증명 완료</label></div>
   <div class="proof-body"><div class="eyebrow">증명할 명제</div><p class="proof-statement" id="proofStatement"></p><div id="proofSources" class="source-chips"></div>
+  <div id="proofUnderstanding"></div>
   <details class="proof-strategy"><summary>어떻게 시작할까? · 증명 전략</summary><p id="proofGuide"></p></details>
   <div class="scratch proof-scratch"><label for="proofNotes">먼저, 나의 증명</label><span id="proofSaveStatus" role="status">자동 저장</span><textarea id="proofNotes" placeholder="가정과 목표를 먼저 적어 보세요. 각 줄이 왜 성립하는지도 한 문장씩 붙여 보세요."></textarea></div>
   <div id="proofHints"></div><details id="proofSolution" class="proof-solution"><summary>증명 해설 보기 <span>충분히 시도한 뒤 펼쳐 보세요</span></summary><div id="proofSteps"></div><div class="caution" id="proofPitfall"></div><div class="proof-checks"><h3>내 증명 스스로 점검하기</h3><p class="muted">자동 채점이 아닙니다. 작성한 논리와 아래 기준을 비교해 보세요.</p><div id="proofChecks"></div></div></details>
@@ -32,6 +33,26 @@
     $('#proofProgress').textContent=PROOFS.filter(p=>proofSaved[p.n]?.done).length+' / 22 완료';
   }
   const sourceButtons=p=>p.sources.map(([file,pages])=>`<span class="source-group">${file==='0922'?'9/22':'9/29'} 파일 ${pages.map(page=>`<button data-note="${file}:${page}">${page}쪽 ↗</button>`).join('')}</span>`).join('');
+  const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const stepCard=(s,i)=>`<section class="guided-step"><div class="eyebrow">STEP ${String(i+1).padStart(2,'0')}</div><h4>${s.title}</h4><div class="write-line"><b>이렇게 쓰세요</b><p>${s.line}</p></div><div class="why-line"><b>왜 이렇게 되나요?</b><p>${s.why}</p></div></section>`;
+  function renderGuidedSteps(){
+    const lesson=GUIDED_PROOFS[selected.n];
+    $('#guidedStage').innerHTML=allSteps?lesson.steps.map(stepCard).join(''):stepCard(lesson.steps[guideStep],guideStep);
+    $('#guidedCounter').textContent=allSteps?`전체 ${lesson.steps.length}단계`:`${guideStep+1} / ${lesson.steps.length}단계`;
+    $('#guidedBack').disabled=guideStep===0;$('#guidedForward').disabled=guideStep===lesson.steps.length-1;
+    $('#guidedBack').hidden=allSteps;$('#guidedForward').hidden=allSteps;
+    $('#guidedToggle').textContent=allSteps?'한 단계씩 보기':'전체 단계 펼쳐보기';
+    $('#guidedToggle').setAttribute('aria-pressed',String(allSteps));
+  }
+  function renderBeginner(p){
+    const g=GUIDED_PROOFS[p.n];guideStep=0;allSteps=false;
+    $('#proofUnderstanding').innerHTML=`<section class="understanding"><h3>문제를 쉬운 말로</h3><p>${g.plain}</p><dl><dt>주어진 것 · 가정</dt><dd>${g.given}</dd><dt>마지막에 보여야 할 것 · 목표</dt><dd>${g.goal}</dd></dl></section><details class="term-guide"><summary>기호부터 읽기 · 필요한 정의 ${g.terms.length}개</summary><dl>${g.terms.map(k=>`<dt>${PROOF_TERMS[k][0]}</dt><dd>${PROOF_TERMS[k][1]}</dd>`).join('')}</dl></details>`;
+    $('#proofSteps').innerHTML=`<section class="warmup"><div class="eyebrow">01 / 먼저 감 잡기</div><h3>작은 숫자로 생각해 보기</h3><p>${g.example}</p><small>이 예는 이해를 위한 것입니다. 모든 경우에 대한 증명은 아래에서 합니다.</small></section><div class="guided-heading"><div class="eyebrow">02 / 한 줄씩 증명하기</div><h3>식과 이유를 함께 읽어요</h3><p>각 단계에서 먼저 식을 읽고, 아래 설명으로 근거를 확인하세요.</p></div><div class="guided-controls"><button id="guidedBack" type="button">← 이전 단계</button><span id="guidedCounter" role="status" aria-live="polite"></span><button id="guidedForward" type="button">다음 단계 →</button></div><button id="guidedToggle" class="guided-toggle" type="button" aria-pressed="false">전체 단계 펼쳐보기</button><div id="guidedStage" aria-live="polite"></div><section class="line-practice"><div class="eyebrow">03 / 직접 써 보기</div><h3>이 두 줄을 설명할 수 있나요?</h3><p>정답을 외우기 전에 내 말로 적어 보세요. 자동 채점 없이 모범 답안과 비교합니다.</p>${g.practice.map(([q,a],i)=>`<div class="practice-prompt"><label for="linePractice${i}">${i+1}. ${q}</label><textarea id="linePractice${i}" data-line-practice="${i}" placeholder="식과 이유를 한 문장씩 써 보세요.">${escapeText(proofSaved[p.n]?.practice?.[i]||'')}</textarea><details><summary>이 문항의 모범 답안 보기</summary><p>${a}</p></details></div>`).join('')}<p id="linePracticeStatus" class="muted" role="status">작성 내용은 이 브라우저에 자동 저장됩니다.</p></section><details class="compact-proof"><summary>04 / 답안용 증명 정리 · 이해한 뒤 확인</summary>${p.steps.map((s,i)=>`<div class="step"><span class="step-num">${i+1}</span><div>${s}</div></div>`).join('')}<p class="proof-qed">□ 증명 끝</p></details>`;
+    renderGuidedSteps();
+    $('#guidedBack').onclick=()=>{guideStep=Math.max(0,guideStep-1);renderGuidedSteps();};
+    $('#guidedForward').onclick=()=>{guideStep=Math.min(g.steps.length-1,guideStep+1);renderGuidedSteps();};
+    $('#guidedToggle').onclick=()=>{allSteps=!allSteps;renderGuidedSteps();};
+  }
   window.showProof=(number='1',push=true)=>{
     selected=PROOFS.find(p=>p.n===String(number))||PROOFS[0];const p=selected;
     $('#practice').hidden=true;$('#conceptView').hidden=true;ui.hidden=false;
@@ -41,10 +62,12 @@
     $('#proofSources').innerHTML='<small>연결된 필기 원문</small>'+sourceButtons(p);
     $('#proofNotes').value=proofSaved[p.n]?.notes||'';$('#proofDone').checked=!!proofSaved[p.n]?.done;$('#proofSaveStatus').textContent='자동 저장';
     $('#proofHints').innerHTML=p.hints.map((h,i)=>`<details class="proof-hint"><summary>힌트 ${i+1} · ${i===0?'첫 단서':'한 단계 더'}</summary><p>${h}</p></details>`).join('');
-    $('#proofSteps').innerHTML='<h3>한 줄씩 따라가는 증명</h3>'+p.steps.map((s,i)=>`<div class="step"><span class="step-num">${i+1}</span><div>${s}</div></div>`).join('')+'<p class="proof-qed">□ 증명 끝</p>';
+    renderBeginner(p);
     $('#proofPitfall').innerHTML='<b>헷갈리기 쉬운 논리 · 필기 보완</b><p>'+p.pitfall+'</p>';
     $('#proofChecks').innerHTML=p.checks.map((c,i)=>`<label><input type="checkbox" data-proof-check="${i}" ${proofSaved[p.n]?.checks?.[i]?'checked':''}>${c}</label>`).join('');
     $('#proofConcepts').innerHTML=p.concepts.map(cid=>{const c=CONCEPTS.find(c=>c.id===cid);return `<button class="concept-button" data-concept="${cid}"><small>${c.chapter}</small>${c.title}</button>`;}).join('');
+    const references=[...new Set(JSON.stringify(GUIDED_PROOFS[p.n]).match(/P\d{2}/g)||[])].map(s=>PROOFS.find(q=>Number(q.n)===Number(s.slice(1)))).filter(q=>q&&q.n!==p.n);
+    if(references.length)$('#proofConcepts').innerHTML+='<h3>해설에서 사용하는 앞선 증명</h3>'+references.map(q=>`<button class="concept-button" data-proof="${q.n}"><small>PROOF ${q.n.padStart(2,'0')}</small>${q.title}</button>`).join('');
     $('#proofRelated').innerHTML=p.related.map(k=>`<button data-exercise="${k}">${k.replace('-',' / ')}번</button>`).join('');
     $('#proofSolution').open=false;$('.proof-strategy').open=false;updateProofNav();
     $('#proofPrevious').disabled=p===PROOFS[0];$('#proofNext').disabled=p===PROOFS.at(-1);
@@ -63,6 +86,7 @@
   $('#lectureIndex').innerHTML=Object.keys(notesFiles).map(file=>`<p><b>${notesFiles[file]}.pdf</b></p><div class="source-chips">${Array.from({length:file==='0922'?25:7},(_,i)=>`<button data-note="${file}:${i+1}">${i+1}쪽${file==='0929'&&i===6?' (빈 쪽)':''}</button>`).join('')}</div>`).join('');
   proofNav.onclick=()=>showProof(selected.n);
   $('#proofNotes').addEventListener('input',()=>{proofSaved[selected.n]={...proofSaved[selected.n],notes:$('#proofNotes').value};saveProof();});
+  $('#proofSteps').addEventListener('input',e=>{if(e.target.matches('[data-line-practice]')){const old=proofSaved[selected.n]||{};proofSaved[selected.n]={...old,practice:{...old.practice,[e.target.dataset.linePractice]:e.target.value}};saveProof();$('#linePracticeStatus').textContent=$('#proofSaveStatus').textContent;}});
   $('#proofDone').addEventListener('change',()=>{proofSaved[selected.n]={...proofSaved[selected.n],done:$('#proofDone').checked};saveProof();updateProofNav();});
   $('#proofChecks').addEventListener('change',e=>{if(e.target.matches('[data-proof-check]')){const old=proofSaved[selected.n]||{};proofSaved[selected.n]={...old,checks:{...old.checks,[e.target.dataset.proofCheck]:e.target.checked}};saveProof();}});
   $('#proofPrevious').onclick=()=>{showProof(PROOFS[PROOFS.indexOf(selected)-1]?.n);ui.scrollIntoView({block:'start'});};
