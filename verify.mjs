@@ -1,15 +1,18 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import {verifyQuiz} from './verify-quiz.mjs';
 const ctx={};ctx.window=ctx;vm.createContext(ctx);
-for(const f of ['concepts','problems-21','problems-22','problems-23','proofs','guided-proofs','elimination-traces','detailed-solutions','detailed-21','detailed-22','detailed-23'])vm.runInContext(fs.readFileSync(`dist/${f}.js`,'utf8'),ctx);
+for(const f of ['concepts','problems-21','problems-22','problems-23','proofs','guided-proofs','elimination-traces','detailed-solutions','detailed-21','detailed-22','detailed-23','quiz-foundations','problems-24','problems-26'])vm.runInContext(fs.readFileSync(`dist/${f}.js`,'utf8'),ctx);
 for(const f of ['app','proof-ui','quiz-reference'])new vm.Script(fs.readFileSync(`dist/${f}.js`,'utf8'));
 const expected={
  '2.1':'2,3,4,5,6b,7,8,10,11,15,16,17,18,19,20,22,24,25,26,27,28,29',
  '2.2':'2,3,4,5,6,8,12,21,26,27,29,30,34,35,36,40,41,43,45,49,54,56',
- '2.3':'3,4,7,8,9,15,18,19,20,21,22,23,24,25,26,27,28,29,30,32,33,35,36,37,41,45'};
+ '2.3':'3,4,7,8,9,15,18,19,20,21,22,23,24,25,26,27,28,29,30,32,33,35,36,37,41,45',
+ '2.4':'1,2,3,6,8,9,10,13,15,16,17,23,27',
+ '2.6':'1,2,3,4,5,8,9,11,12,14,18,19,20,21,24,25,26,27,30,31,35'};
 for(const [s,nums] of Object.entries(expected))assert.equal(ctx.PROBLEMS.filter(p=>p.section===s).map(p=>p.n).join(','),nums);
-const ids=new Set(ctx.PROBLEMS.map(p=>p.section+'-'+p.n));assert.equal(ids.size,70);
+const ids=new Set(ctx.PROBLEMS.map(p=>p.section+'-'+p.n));assert.equal(ids.size,104);
 assert.deepEqual(Object.keys(ctx.DETAILED_SOLUTIONS).sort(),[...ids].sort());
 let matrixCount=0;
 for(const p of ctx.PROBLEMS){
@@ -63,4 +66,5 @@ for(const [b1,b3] of [[1,0],[0,1],[2,-3]]){
  assert.deepEqual(mul(a1,[[5*b1-2*b3],[b3-2*b1]]),b);
  for(const t of [-2,0,3])assert.deepEqual(mul(a2,[[5*b1-2*b3-t],[b3-2*b1-t],[t]]),b);
 }
-console.log(`PASS: all 70 detailed textbook solutions, ${matrixCount} rectangular matrices with consistent augmentation, 22 beginner proof guides, 44 practice prompts, source assets/links, script syntax, and selected numerical checks.`);
+verifyQuiz(ctx);
+console.log(`PASS: all 104 detailed textbook solutions, ${matrixCount} rectangular matrices with consistent augmentation, 22 beginner proof guides, 44 practice prompts, source assets/links, script syntax, and selected numerical checks.`);
