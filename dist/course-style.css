@@ -1,0 +1,44 @@
+#courseView {max-width:980px;margin:0 auto;min-width:0}
+.course-header h1{font-size:clamp(25px,4vw,36px);line-height:1.35;margin:12px 0}
+.course-header p{line-height:1.8;color:#526079}
+.course-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.course-shortcuts button,.course-related button,.course-pager button{min-height:44px;border:1px solid #d5dcec;border-radius:9px;padding:10px 15px;background:#fff;color:#2446a9;font:inherit;cursor:pointer;text-align:left}
+.course-shortcuts button:hover,.course-related button:hover,.course-pager button:hover:not(:disabled){background:#edf2ff;border-color:#7794ee}
+.course-scope{font-size:13px}
+.course-outline{border:1px solid #dce2ee;border-radius:12px;background:#f5f7fc;margin:24px 0}
+.course-outline summary{padding:17px 20px;min-height:48px;cursor:pointer;font-weight:650;line-height:1.6}
+.course-outline nav{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 20px 20px}
+.course-outline h2{font-size:14px;color:#68738c;margin:14px 0 9px}
+.course-outline button{display:flex;align-items:baseline;gap:10px;width:100%;border:0;border-radius:7px;background:transparent;text-align:left;min-height:44px;padding:10px 9px;color:#23324d;font:inherit;font-size:14px;line-height:1.5;cursor:pointer}
+.course-outline button span{color:#6b7892;font-size:12px;flex-shrink:0}
+.course-outline button:hover,.course-outline button[aria-current]{background:#e5ecff;color:#193ca8}
+.course-lesson{background:#fff;border:1px solid #dce2ee;border-radius:15px;padding:clamp(20px,4vw,48px);min-width:0}
+.course-title{font-size:clamp(23px,3.5vw,30px);line-height:1.5;margin:12px 0 15px}
+.course-lead{font-size:18px;line-height:1.9;color:#425675;border-left:3px solid #3258d8;padding-left:18px;margin:0 0 35px}
+.course-body{font-size:16px;line-height:1.95;color:#26354d;overflow-wrap:break-word}
+.course-body h2{font-size:20px;line-height:1.55;margin:36px 0 12px;color:#182944}
+.course-body h2:first-child{margin-top:0}
+.course-body p{margin:12px 0 18px}
+.course-body li{margin:9px 0}
+.course-body ol,.course-body ul{padding-left:25px}
+.course-body .worked-equation{font-size:16px;line-height:2;white-space:normal;overflow-wrap:anywhere}
+.course-body .matrix-scroll{max-width:100%;overflow-x:auto;margin:20px 0}
+.course-table-wrap{max-width:100%;overflow-x:auto;margin:24px 0}
+.course-table{border-collapse:collapse;min-width:580px;width:100%;font-size:14px}
+.course-table th,.course-table td{padding:12px;border-bottom:1px solid #d9e0ed;text-align:left;line-height:1.6}
+.course-table th{background:#edf2fc}
+.course-teacher,.course-check{padding:22px;background:#f0f4ff;border-radius:10px;margin-top:30px;line-height:1.9}
+.course-check h3{margin:7px 0;font-size:20px}
+.course-check details{border:1px solid #cbd6ef;background:white;border-radius:8px;margin-top:17px}
+.course-check summary{padding:13px 16px;cursor:pointer;font-weight:600;min-height:48px}
+.course-check details>div{padding:0 16px 18px}
+.course-related{margin:30px 0}
+.course-related h3{font-size:16px}
+.course-related>div{display:flex;flex-wrap:wrap;gap:8px}
+.course-related button{font-size:13px;line-height:1.6}
+.course-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:24px;border-top:1px solid #e0e5ef}
+.course-pager span{font-size:13px;white-space:nowrap;color:#6a7890}
+.course-pager button:disabled{opacity:.4;cursor:default}
+.course-entry{margin:12px 0 24px;padding:14px 18px;border:1px solid #c5d2f8;border-radius:9px;background:#edf2ff;color:#2148ba;cursor:pointer;font:inherit;min-height:44px;text-align:left;line-height:1.7}
+#courseView button:focus-visible,#courseView summary:focus-visible,.course-entry:focus-visible{outline:3px solid #5874d5;outline-offset:3px}
+@media(max-width:600px){.course-outline nav{grid-template-columns:1fr}.course-lesson{padding:20px 16px}.course-lead{font-size:16px}.course-check,.course-teacher{padding:17px}.course-body{font-size:15px}.course-body h2{font-size:19px}.course-pager button{font-size:13px;padding:10px}.course-header h1{font-size:25px}}

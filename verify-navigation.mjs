@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const elements=new Map(),events=new Map(),storage=new Map();
 const original={'2.1-2':{notes:'기존 풀이 보존',done:true},'2.3-45':{notes:'이어 풀기',done:false}};
 storage.set('strang-study-v1',JSON.stringify(original));
-const element=key=>{if(!elements.has(key))elements.set(key,{innerHTML:'',textContent:'',hidden:false,open:false,value:'',checked:false,disabled:false,classList:{add(){},remove(){}},addEventListener(t,f){events.set(key+':'+t,f)},showModal(){this.open=true},close(){this.open=false}});return elements.get(key);};
+const element=key=>{if(!elements.has(key))elements.set(key,{innerHTML:'',textContent:'',hidden:false,open:false,value:'',checked:false,disabled:false,classList:{add(){},remove(){}},focus(){},scrollIntoView(){},addEventListener(t,f){events.set(key+':'+t,f)},showModal(){this.open=true},close(){this.open=false}});return elements.get(key);};
 const ctx={console,document:{querySelector(s){return ['#proofView','#proofNav'].includes(s)?null:element(s)},addEventListener(t,f){events.set('document:'+t,f)},modelContext:{registerTool(t){ctx.registeredTool=t}}},location:{hash:''},history:{pushState(a,b,hash){ctx.location.hash=hash}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},addEventListener(t,f){events.set('window:'+t,f)},scrollTo(){}};
 ctx.window=ctx;vm.createContext(ctx);
 const html=fs.readFileSync('dist/index.html','utf8');
@@ -32,3 +32,27 @@ assert.ok(element('#next').disabled);assert.equal(element('#progressText').textC
 assert.deepEqual(Array.from(ctx.registeredTool.inputSchema.properties.section.enum),['2.1','2.2','2.3','2.4','2.6']);
 assert.throws(()=>ctx.registeredTool.execute({section:'2.6',number:'36'}));
 console.log('PASS: all 104 exercise routes, initially hidden solutions, section counts, default quiz, old/new note preservation, completion totals, and WebMCP section schema (DOM-free).');
+assert.equal(ctx.COURSE.length,19);
+assert.equal(new Set(ctx.COURSE.map(l=>l.id)).size,19);
+const beforeCourse=storage.get('strang-study-v1');
+for(const l of ctx.COURSE){
+ assert.ok(l.body.length>500 && l.question && l.answer);
+ for(const k of l.links) assert.ok(ctx.PROBLEMS.some(p=>p.section+'-'+p.n===k),`Missing exercise ${k}`);
+ ctx.showCourse(l.id);
+ assert.equal(ctx.location.hash,'#course-'+l.id);
+ assert.equal(element('#practice').hidden,true);
+ assert.equal(element('#courseView').hidden,false);
+ assert.ok(element('#courseView').innerHTML.includes(l.title));
+ assert.ok(element('#courseView').innerHTML.includes('<details><summary>생각해 본 뒤'));
+ for(const table of l.body.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/g)){
+  const sizes=Array.from(table[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g),r=>(r[1].match(/<t[dh]\b/g)||[]).length);
+  assert.ok(sizes.length && sizes.every(n=>n===sizes[0]),`Ragged matrix/table in ${l.id}`);
+ }
+}
+ctx.location.hash='#course-vector-space';events.get('window:popstate')();
+assert.ok(element('#courseView').innerHTML.includes('Vector Space의 정확한 정의'));
+vm.runInContext('concepts()',ctx);assert.equal(element('#courseView').hidden,true);
+ctx.showCourse('four-map');ctx.registeredTool.execute({section:'2.4',number:'1'});
+assert.equal(element('#courseView').hidden,true);assert.equal(element('#practice').hidden,false);
+assert.equal(storage.get('strang-study-v1'),beforeCourse);
+console.log('PASS: 19 course routes, self-check disclosures, all exercise links, rectangular matrices/tables, browser-history handler, view switching, unchanged study storage (DOM-free).');

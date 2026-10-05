@@ -54,6 +54,7 @@
     $('#guidedToggle').onclick=()=>{allSteps=!allSteps;renderGuidedSteps();};
   }
   window.showProof=(number='1',push=true)=>{
+    window.hideCourse?.();
     selected=PROOFS.find(p=>p.n===String(number))||PROOFS[0];const p=selected;
     $('#practice').hidden=true;$('#conceptView').hidden=true;ui.hidden=false;
     $('#practiceNav').classList.remove('active');$('#conceptNav').classList.remove('active');proofNav.classList.add('active');
